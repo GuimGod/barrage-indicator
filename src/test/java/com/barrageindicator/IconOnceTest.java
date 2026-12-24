@@ -7,7 +7,7 @@ import org.junit.Test;
 
 /**
  * The icon (spell or chinchompa) is drawn once: on the tile to cast on when that tile is marked, over the best pile
- * only when it is not. Before, the chinchompa was drawn twice, on the tile and over the pile.
+ * only when it is not.
  */
 public class IconOnceTest
 {

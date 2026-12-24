@@ -127,6 +127,11 @@ public class BarrageIndicatorPlugin extends Plugin
 	@Subscribe
 	public void onGameTick(GameTick tick)
 	{
+		net.runelite.api.Player me = client.getLocalPlayer();
+		if (me != null && me.getInteracting() instanceof NPC)
+		{
+			remember((NPC) me.getInteracting());
+		}
 		piles = work();
 	}
 
@@ -371,19 +376,90 @@ public class BarrageIndicatorPlugin extends Plugin
 	@Inject
 	private okhttp3.OkHttpClient reportHttp;
 
+	/** The last monster the player attacked, for a report written after the fight; null before the first. */
+	private ReportWindow.Monster lastFought;
+
+	/** Whether this is something to attack; a banker or a pet is not. */
+	private static boolean isMonster(NPC npc)
+	{
+		NPCComposition composition = npc.getTransformedComposition();
+		return composition != null && attackable(composition) && npc.getName() != null;
+	}
+
+	/** Keeps the monster the player has as the target. */
+	private void remember(NPC target)
+	{
+		if (isMonster(target))
+		{
+			lastFought = new ReportWindow.Monster(target.getName(), target.getId());
+		}
+	}
+
+	/** The monster a report is about: the one of now ({@link #reported}) or, with none, the last one attacked. */
+	ReportWindow.Monster reportMonster(NPC now)
+	{
+		return now == null ? lastFought : new ReportWindow.Monster(now.getName(), now.getId());
+	}
+
+	/** The monster of now, for a report: the one the player is fighting or, with none, the one the best pile is marked on. */
+	static NPC reported(net.runelite.api.Actor fighting, List<Pile> piles)
+	{
+		if (fighting instanceof NPC && isMonster((NPC) fighting))
+		{
+			return (NPC) fighting;
+		}
+		for (Pile pile : piles)
+		{
+			if (pile.best)
+			{
+				return pile.npc;
+			}
+		}
+		return null;
+	}
+
+	/** A click on "Bug or suggestion" whose window has not opened yet. Only on the Swing thread. */
+	private boolean reportAsked;
+
 	/** "Bug or suggestion" in the settings works as a button: each click opens the report window, whichever way the box ends up. */
 	@Subscribe
 	public void onConfigChanged(ConfigChanged event)
 	{
-		if ("barrageindicator".equals(event.getGroup()) && "reportBug".equals(event.getKey()) && event.getNewValue() != null)
+		if (ReportWindow.clicked(event, "barrageindicator"))
 		{
+			reportAsked = true;
 			reportThread.invokeLater(() ->
 			{
-				final NPC monster = null;
-				final String name = monster == null ? null : monster.getName();
-				final String context = ReportWindow.context(client, monster);
-				javax.swing.SwingUtilities.invokeLater(() -> ReportWindow.open(client.getCanvas(), name, context, reportHttp));
+				final net.runelite.api.Player me = client.getLocalPlayer();
+				final NPC monster = reported(me == null ? null : me.getInteracting(), piles);
+				final ReportWindow.Monster about = reportMonster(monster);
+				final String name = about == null ? null : about.name;
+				final String context = ReportWindow.context(client, about, monster != null);
+				javax.swing.SwingUtilities.invokeLater(() ->
+				{
+					if (reportAsked)
+					{
+						reportAsked = false;
+						showReport(name, context);
+					}
+				});
 			});
 		}
+	}
+
+	/**
+	 * The settings' "Reset" puts "Bug or suggestion" back with all the others, which looks like a click on it, and calls
+	 * this right after: no report was asked for.
+	 */
+	@Override
+	public void resetConfiguration()
+	{
+		reportAsked = false;
+	}
+
+	/** Opens the report window. On the Swing thread. */
+	void showReport(String monster, String context)
+	{
+		ReportWindow.open(client.getCanvas(), monster, context, reportHttp);
 	}
 }

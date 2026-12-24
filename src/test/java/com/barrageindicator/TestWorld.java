@@ -59,6 +59,8 @@ final class TestWorld
 	int weapon = -1;
 	int attackStyle = 0;
 	private Player player;
+	/** What the local player is attacking or talking to, null for nothing. */
+	NPC target;
 	/** The plugin of the last run(), to read what it keeps for the overlay. */
 	BarrageIndicatorPlugin lastPlugin;
 
@@ -111,10 +113,21 @@ final class TestWorld
 		return add(name, x, y, size, false);
 	}
 
+	/** Someone who can only be talked to. */
+	NPC harmless(String name, int x, int y)
+	{
+		return add(name, x, y, 1, false, "Talk-to");
+	}
+
 	NPC add(String name, int x, int y, int size, boolean dead)
 	{
+		return add(name, x, y, size, dead, "Attack");
+	}
+
+	private NPC add(String name, int x, int y, int size, boolean dead, String action)
+	{
 		Map<String, Function<Object[], Object>> comp = new HashMap<>();
-		comp.put("getActions", a -> new String[]{null, "Attack", null, null, null});
+		comp.put("getActions", a -> new String[]{null, action, null, null, null});
 		comp.put("getSize", a -> size);
 		comp.put("getName", a -> name);
 		NPCComposition composition = proxy(NPCComposition.class, comp);
@@ -150,6 +163,7 @@ final class TestWorld
 		p.put("getWorldArea", a -> new WorldArea(at, 1, 1));
 		p.put("getWorldView", a -> view);
 		p.put("getName", a -> "player");
+		p.put("getInteracting", a -> target);
 		player = proxy(Player.class, p);
 	}
 

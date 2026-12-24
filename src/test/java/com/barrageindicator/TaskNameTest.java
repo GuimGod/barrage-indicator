@@ -69,6 +69,15 @@ public class TaskNameTest
 		skips("Dust devils", "Ankou");
 	}
 
+	/** The undead of the task's page (OSRS Wiki, Slayer task/Zombies, revision 15327782): the raid's Undead binder is not one. */
+	@Test
+	public void notEveryUndeadIsAZombie()
+	{
+		finds("Zombies", "Zombie", "Undead one", "Undead Druid", "Undead Lumberjack", "Undead cow", "Undead chicken",
+			"Undead Zealot");
+		skips("Zombies", "Undead binder");
+	}
+
 	@Test
 	public void aJelliesTaskOnTheWholePath() throws Exception
 	{
@@ -96,5 +105,60 @@ public class TaskNameTest
 		List<BarrageIndicatorPlugin.Pile> piles = w.run();
 		assertEquals(TestWorld.show(piles), 1, piles.size());
 		assertEquals("Iorwerth Warrior", piles.get(0).npc.getName());
+	}
+
+	/** Monsters the OSRS Wiki counts for a task under a name the task's does not give (Slayer task pages, read 2026-12-24). */
+	@Test
+	public void theOtherMonstersOfATaskCountToo()
+	{
+		String[][] counted = {{"Pyrefiends", "Pyrelord"}, {"Pyrefiends", "Infernal pyrelord"}, {"Pyrefiends", "Flaming pyrelord"},
+			{"Lesser Nagua", "Earthen Nagua"}, {"Scabarites", "Small scarab"}, {"Vampyres", "Vyrewatch"},
+			{"Vampyres", "Vyrewatch Sentinel"}, {"Vampyres", "Venator"}, {"Ogres", "Ogress Warrior"}, {"Ogres", "Ogress Shaman"},
+			{"Ogres", "Mogre"}, {"Ogres", "Zogre"}, {"Ogres", "Skogre"}, {"Spiders", "Araxyte"}, {"Spiders", "Dreadborn Araxyte"},
+			{"Monkeys", "Tortured gorilla"}, {"Monkeys", "Demonic gorilla"}, {"Black demons", "Demonic gorilla"},
+			{"Greater demons", "Tormented Demon"}, {"Ghosts", "Revenant knight"}, {"Ghosts", "Tortured soul"},
+			{"Ghosts", "Forgotten Soul"}, {"Skeletons", "Skeletal Mystic"}, {"Zombies", "Undead Druid"}, {"Zombies", "Zogre"},
+			{"Hill giants", "Cyclops"}, {"Wyrms", "Lava Strykewyrm"}, {"Birds", "Chicken"}, {"Birds", "Terrorbird"},
+			{"Dogs", "Jackal"}, {"Dogs", "Temple Guardian"}, {"Cows", "Buffalo"}, {"Scorpions", "Lobstrosity"},
+			{"Shades", "Riyl shadow"}, {"Custodian Stalkers", "Ancient Custodian"}};
+		StringBuilder missing = new StringBuilder();
+		for (String[] c : counted)
+		{
+			if (!PileCalc.matches(c[1], c[0], ""))
+			{
+				missing.append(c[1]).append("; ");
+			}
+		}
+		org.junit.Assert.assertEquals("", missing.toString());
+		org.junit.Assert.assertFalse("jogres do not count", PileCalc.matches("Jogre", "Ogres", ""));
+	}
+
+	/**
+	 * A name that holds the task's word and is not of the task (OSRS Wiki): revenants count for the revenants and ghosts
+	 * tasks only, and Terror dogs and Fever spiders are tasks of their own.
+	 */
+	@Test
+	public void aMonsterOfAnotherTaskDoesNotCount()
+	{
+		String[][] others = {{"Hellhounds", "Revenant hellhound"}, {"Goblins", "Revenant goblin"}, {"Hobgoblins", "Revenant hobgoblin"},
+			{"Pyrefiends", "Revenant pyrefiend"}, {"Dark beasts", "Revenant dark beast"}, {"Dogs", "Terror dog"},
+			{"Spiders", "Fever spider"}, {"Hill giants", "Revenant cyclops"}, {"Birds", "Warped Terrorbird"},
+			{"Birds", "Mutated Terrorbird"}};
+		StringBuilder wrong = new StringBuilder();
+		for (String[] c : others)
+		{
+			if (PileCalc.matches(c[1], c[0], ""))
+			{
+				wrong.append(c[1]).append("; ");
+			}
+		}
+		org.junit.Assert.assertEquals("", wrong.toString());
+		// their own tasks, and the names the player adds, count them
+		org.junit.Assert.assertTrue(PileCalc.matches("Revenant hellhound", "Revenants", ""));
+		org.junit.Assert.assertTrue(PileCalc.matches("Terror dog", "Terror dogs", ""));
+		org.junit.Assert.assertTrue(PileCalc.matches("Fever spider", "Fever spiders", ""));
+		org.junit.Assert.assertTrue(PileCalc.matches("Warped Terrorbird", "Warped creatures", ""));
+		org.junit.Assert.assertTrue(PileCalc.matches("Revenant hellhound", "Hellhounds", "revenant"));
+		org.junit.Assert.assertTrue(PileCalc.matches("Hellhound", "Hellhounds", ""));
 	}
 }

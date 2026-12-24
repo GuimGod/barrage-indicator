@@ -91,8 +91,10 @@ final class PileCalc
 	/**
 	 * Monsters of a task whose names the task's own name does not give (lower case: task, then its monsters).
 	 * From the OSRS Wiki pages "Slayer task/..." (Jellies, Lizardmen, Elves, Spiritual creatures, Aberrant spectres,
-	 * Fossil Island wyverns, Wolves, Dwarves, Warped creatures, Dust devils, Nechryael; read 2026-10-15); the others
-	 * from the target names of RuneLite's Slayer plugin (Task.java).
+	 * Fossil Island wyverns, Wolves, Dwarves, Warped creatures, Dust devils, Nechryael; read 2026-10-15; Pyrefiends,
+	 * Lesser Nagua, Scabarites, Vampyres, Ogres, Zombies; read 2026-12-24); the others
+	 * from the target names of RuneLite's Slayer plugin (Task.java), the ones from Ghosts on when the Slayer category of
+	 * the monster's own wiki page says the same (read 2026-12-24). Bosses are left out: one alone is no pile.
 	 */
 	private static final Map<String, String[]> TASK_MONSTERS = new HashMap<>();
 
@@ -113,16 +115,55 @@ final class PileCalc
 		monsters("fleshcrawlers", "flesh crawler");
 		monsters("mutated zygomites", "zygomite");
 		monsters("metal dragons", "bronze dragon", "iron dragon", "steel dragon", "mithril dragon", "adamant dragon", "rune dragon");
-		monsters("lesser nagua", "sulphur nagua", "frost nagua");
+		monsters("lesser nagua", "sulphur nagua", "frost nagua", "earthen nagua");
 		monsters("dark beasts", "night beast");
 		monsters("cave horrors", "cave abomination");
 		monsters("cave crawlers", "chasm crawler");
 		monsters("cockatrice", "cockathrice");
 		monsters("crawling hands", "crushing hand");
 		monsters("infernal mages", "malevolent mage");
-		monsters("pyrefiends", "flaming pyrelord");
-		monsters("wyrms", "wyrmling");
-		monsters("scabarites", "scarab swarm", "locust rider", "scarab mage");
+		monsters("pyrefiends", "pyrelord");
+		monsters("wyrms", "wyrmling", "strykewyrm");
+		monsters("scabarites", "scarab swarm", "locust rider", "scarab mage", "small scarab");
+		monsters("vampyres", "vyrewatch", "venator");
+		monsters("ogres", "ogress", "mogre", "zogre", "skogre");
+		monsters("ghosts", "revenant", "tortured soul", "forgotten soul");
+		monsters("spiders", "araxyte");
+		monsters("monkeys", "tortured gorilla", "demonic gorilla");
+		monsters("black demons", "demonic gorilla");
+		monsters("greater demons", "tormented demon");
+		monsters("skeletons", "skeletal mystic");
+		monsters("zombies", "undead one", "undead druid", "undead lumberjack", "undead cow", "undead chicken", "undead zealot",
+			"zogre");
+		monsters("shades", "loar", "phrin", "riyl", "asyn", "fiyr", "urium");
+		monsters("hill giants", "cyclops");
+		monsters("birds", "chicken", "rooster", "terrorbird", "seagull", "vulture", "duck", "penguin");
+		monsters("dogs", "jackal", "temple guardian");
+		monsters("cows", "buffalo");
+		monsters("scorpions", "lobstrosity");
+		monsters("custodian stalkers", "ancient custodian");
+	}
+
+	/**
+	 * Monsters whose names hold the word of a task they are not of (OSRS Wiki, read 2026-12-24): a revenant counts for the
+	 * revenants and the ghosts tasks only (Revenant hellhound: "cannot be killed as an alternative for a hellhound Slayer
+	 * task"); Terror dogs ("do not count toward fulfilling a Slayer task for dogs") and Fever spiders are tasks of their own,
+	 * and the terrorbirds of the Poison Waste are warped creatures, not birds.
+	 */
+	private static final String[] TASKS_OF_THEIR_OWN = {"revenant", "terror dog", "fever spider", "warped terrorbird",
+		"mutated terrorbird"};
+
+	/** Whether this name is of another task than the one of {@code wanted}, a word of the task that it holds. */
+	private static boolean ofAnotherTask(String name, String wanted)
+	{
+		for (String own : TASKS_OF_THEIR_OWN)
+		{
+			if (!own.equals(wanted) && hasWord(name, own))
+			{
+				return true;
+			}
+		}
+		return false;
 	}
 
 	private static void monsters(String task, String... names)
@@ -174,13 +215,13 @@ final class PileCalc
 		String wanted = singular(task);
 		if (!wanted.isEmpty())
 		{
-			if (hasWord(name, wanted))
+			if (hasWord(name, wanted) && !ofAnotherTask(name, wanted))
 			{
 				return true;
 			}
 			for (String other : TASK_MONSTERS.getOrDefault(task.trim().toLowerCase(), new String[0]))
 			{
-				if (hasWord(name, other))
+				if (hasWord(name, other) && !ofAnotherTask(name, other))
 				{
 					return true;
 				}

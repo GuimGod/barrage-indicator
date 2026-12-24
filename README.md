@@ -11,7 +11,7 @@ Shows, on each pile of monsters of your slayer task, how many of them one burst 
 - Chinchompas (grey, red and black) hit the same 3x3 area, up to 11 monsters, 12 with black ones (OSRS Wiki, Chinchompa). Holding them, the count goes up to that, and the best pile is the best within their reach.
 - The count is redone every game tick from where the monsters stand.
 - The best pile is the best one you can cast on without walking (walking undoes the pile): within the spell's 10 squares (9 for chinchompas, 10 on long fuse), measured to the monster's closest tile, and in line of sight from you. Another player's pile further away is not marked. With no pile in reach, the largest of all is marked. Every pile still shows its number.
-- By default it only runs on Ancient Magicks or with chinchompas in hand, in multicombat, and for the monsters of your current slayer task (the task name is the one RuneLite's Slayer plugin saves; tasks whose name is not a plain plural of their monsters, like Jellies, Lizardmen, Elves or Aberrant spectres, carry their monsters' names, taken from the OSRS Wiki). "Other monsters" adds names by hand.
+- By default it only runs on Ancient Magicks or with chinchompas in hand, in multicombat, and for the monsters of your current slayer task (the task name is the one RuneLite's Slayer plugin saves; tasks whose name is not a plain plural of their monsters, like Jellies, Lizardmen, Elves or Aberrant spectres, carry their monsters' names, taken from the OSRS Wiki and from RuneLite's Slayer plugin). "Other monsters" adds names by hand.
 - The spell hits every monster you can attack, up to nine, not only those of your task: Death spawn among Greater Nechryael take up some of the nine. "Count monsters not on task" (off by default) counts them too; the marks stay on the monsters of your task. Off, only the monsters of your task are counted.
 
 ![A full pile: nine on every tile](docs/full-pile.png)
@@ -37,8 +37,8 @@ In the Smoke Devil Dungeon three tiles are marked around the bones west of the c
 
 ## Bug or suggestion
 
-Click "Bug or suggestion" in the plugin's settings: it opens a window where you write what is wrong or what you would like. Under your words it shows exactly what goes with them: the plugin's name, the monster you were fighting, the ids of the items you wear and carry, and the map region. No name of yours or of your account.
+Click "Bug or suggestion" in the plugin's settings: it opens a window where you write what is wrong or what you would like. Under your words it shows exactly what goes with them: the plugin's name, the monster you are fighting (or, with none, the one on the best pile, or else the last one you fought), the ids and amounts of the items you wear and carry, and the map region. No name of yours or of your account.
 
-- "Send the report" sends it to the author's Google Form. Nothing is sent until you press it.
+- "Send the report" sends it to the author's Google Form. Nothing is sent until you press it, and it can be pressed once you have written something.
 - "Open the report on GitHub" opens a new issue with the text filled in, for you to post.
 - "Copy the report" puts it on the clipboard.
