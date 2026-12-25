@@ -37,7 +37,7 @@ import net.runelite.client.ui.overlay.OverlayManager;
  * and marks the pile where it hits the most. It only draws: no click, no menu, no spell.
  */
 @PluginDescriptor(
-	name = "Barrage Indicator",
+	name = "Barrage & Burst Indicator",
 	description = "Shows how many monsters a burst, barrage or chinchompa would hit on each pile, and marks the best pile",
 	tags = {"barrage", "burst", "slayer", "stack", "pile", "aoe", "ancient", "magic", "chinchompa", "chins"}
 )

@@ -1,4 +1,4 @@
-# Barrage Indicator
+# Barrage & Burst Indicator
 
 Shows, on each pile of monsters of your slayer task, how many of them one burst or barrage cast there would hit, and puts the spell icon on the pile where it hits the most. It works the same with chinchompas in hand.
 
